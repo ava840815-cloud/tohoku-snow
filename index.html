@@ -1024,10 +1024,11 @@ vv.addEventListener('resize',q);vv.addEventListener('scroll',q);window.addEventL
 </script>
 <script>
 /* 指南資訊卡：文字放不下一行時微縮字級，不讓一兩個字掉到第二行 */
-{const one=b=>{b.style.fontSize='';b.style.letterSpacing='';b.style.whiteSpace='nowrap';let f=parseFloat(getComputedStyle(b).fontSize)||15,ls=.08;while(b.scrollWidth>b.clientWidth+1&&f>13){if(ls>.02){ls-=.03;b.style.letterSpacing=ls+'em'}else{f-=.5;b.style.fontSize=f+'px'}}return b.scrollWidth<=b.clientWidth+1};
-const fit=()=>{document.querySelectorAll('.gxkv').forEach(g=>{const C=[...g.children].filter(c=>c.querySelector('b'));C.forEach(c=>c.style.gridColumn='');const ok=C.map(c=>one(c.querySelector('b')));for(let i=0;i<C.length;){if(i+1<C.length&&ok[i]&&ok[i+1]){i+=2;continue}const c=C[i],b=c.querySelector('b');c.style.gridColumn='1/-1';if(!one(b)){b.style.whiteSpace='';b.style.fontSize='';b.style.letterSpacing=''}i++}})};
+{const one=b=>{b.style.fontSize='';b.style.letterSpacing='';b.style.whiteSpace='nowrap';let f=parseFloat(getComputedStyle(b).fontSize)||15,ls=.08;while(b.scrollWidth>b.clientWidth+1&&f>14){if(ls>.02){ls-=.03;b.style.letterSpacing=ls+'em'}else{f-=.5;b.style.fontSize=f+'px'}}return b.scrollWidth<=b.clientWidth+1};
+const seg=b=>{if(b.dataset.t==null)b.dataset.t=b.innerHTML;const h=b.dataset.t;if(/<(?!br)/i.test(h))return;b.innerHTML=h.split(/<br\s*\/?>/i).map(l=>(/・|（[^（）]*）$/.test(l)?l.split(/(?<=・)|(?=（[^（）]*）$)/).map(x=>'<span style="white-space:nowrap">'+x+'</span>').join('<wbr>'):l.split(' ').map(w=>w?'<span style="white-space:nowrap">'+w+'</span>':'').join(' '))).join('<br>');b.style.textWrap='balance';if(b.scrollWidth>b.clientWidth+1)b.innerHTML=h.split(/<br\s*\/?>/i).map(l=>l.split(/(?<=・)/).map(x=>x.split(' ').map(w=>w?'<span style="white-space:nowrap">'+w+'</span>':'').join(' ')).join('<wbr>')).join('<br>')};
+const fit=()=>{document.querySelectorAll('.gxkv b').forEach(b=>{if(b.dataset.t!=null){b.innerHTML=b.dataset.t;b.style.textWrap=''}b.parentElement.style.gridColumn='';if(one(b))return;b.style.whiteSpace='';b.style.fontSize='';b.style.letterSpacing='';seg(b)})};
 let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fit()})};
-new MutationObserver(m=>{if(m.some(r=>[...r.addedNodes].some(n=>n.nodeType==1&&(n.matches?.('.gxkv,.gxkv *')||n.querySelector?.('.gxkv')))))go()}).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(m=>{if(m.some(r=>!r.target.closest?.('.gxkv b')&&[...r.addedNodes].some(n=>n.nodeType==1&&(n.matches?.('.gxkv,.gxkv *')||n.querySelector?.('.gxkv')))))go()}).observe(document.body,{childList:true,subtree:true});
 addEventListener('resize',go);document.fonts?.ready.then(go);go()}
 </script>
 </body></html>
